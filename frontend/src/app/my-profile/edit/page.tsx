@@ -31,7 +31,20 @@ export default function EditProfilePage() {
 
   async function loadProfile() {
     const res = await api.get("/user/my-profile");
-    setForm(res.data);
+    setForm({
+      fullName: res.data.fullName ?? "",
+      age: res.data.age ?? "",
+      gender: res.data.gender ?? "",
+      phone: res.data.phone ?? "",
+      budget: res.data.budget ?? 0,
+      location: res.data.location ?? "",
+      latitude: res.data.latitude ?? null,
+      longitude: res.data.longitude ?? null,
+      bio: res.data.bio ?? "",
+      smoke: res.data.smoke ?? false,
+      pet: res.data.pet ?? false,
+      sleepLate: res.data.sleepLate ?? false,
+    });
   }
 
   async function handleSubmit(e: any) {

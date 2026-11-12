@@ -15,9 +15,6 @@ export class AuthService {
   ) {}
 
   async register(dto: RegisterDto) {
-
-    console.log(dto.email,dto.password, dto.fullName);
-
     const exists = await this.prisma.user.findUnique({
       where: { email: dto.email },
     });
@@ -27,12 +24,15 @@ export class AuthService {
     }
 
     const hash = await bcrypt.hash(dto.password, 10);
-    
+
     const user = await this.prisma.user.create({
       data: {
         email: dto.email,
         password: hash,
         fullName: dto.fullName,
+        userInfo: {
+          create: {},
+        },
       },
     });
 
@@ -107,40 +107,6 @@ export class AuthService {
         }
     };
   }
-
-  // async socialLogin(userData: any) {
-  //   let user = await this.prisma.user.findFirst({
-  //     where: {
-  //       provider: userData.provider,
-  //       providerId: userData.providerId,
-  //     },
-  //   });
-
-  //   if (!user) {
-  //     user = await this.prisma.user.create({
-  //       data: {
-  //         email: userData.email,
-  //         fullName: userData.fullName,
-  //         avatar: userData.avatar,
-  //         provider: userData.provider,
-  //         providerId: userData.providerId,
-  //       },
-  //     });
-  //   }
-
-  //   const payload = { sub: user.id, email: user.email, role: user.role };
-
-  //   const accessToken = await this.jwt.signAsync(payload, { expiresIn: '15m' });
-  //   const refreshToken = await this.jwt.signAsync(payload, { expiresIn: '7d' });
-
-  //   await this.prisma.user.update({
-  //     where: { id: user.id },
-  //     data: { refreshToken },
-  //   });
-
-  //   return { access_token: accessToken, refresh_token: refreshToken };
-  // }
-
 
   async refresh(refreshToken: string) {
     if (!refreshToken) {

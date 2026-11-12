@@ -92,13 +92,17 @@ export class RoomService {
     async findOne(id: number) {
         const room = await this.prisma.room.findUnique({
             where: { id },
-                include: {
+            include: {
                 user: {
                     select: {
                         id: true,
                         fullName: true,
                         email: true,
-                        phone: true,
+                        userInfo: {
+                            select: {
+                                phone: true,
+                            },
+                        },
                     },
                 },
             },
@@ -108,27 +112,48 @@ export class RoomService {
             throw new NotFoundException('Room not found');
         }
 
-        return room;
+        return {
+            ...room,
+            user: {
+                ...room.user,
+                phone: room.user.userInfo?.phone ?? null,
+                userInfo: undefined,
+            },
+        };
     }
 
     async findOnedelete(id: number) {
-        const room = await this.prisma.room.findUnique({
-            where: { id,
+        const room = await this.prisma.room.findFirst({
+            where: {
+                id,
                 isActive: false,
-             },
-                include: {
+            },
+            include: {
                 user: {
                     select: {
                         id: true,
                         fullName: true,
                         email: true,
-                        phone: true,
+                        userInfo: {
+                            select: {
+                                phone: true,
+                            },
+                        },
                     },
                 },
             },
         });
 
-        return room;
+        if (!room) return null;
+
+        return {
+            ...room,
+            user: {
+                ...room.user,
+                phone: room.user.userInfo?.phone ?? null,
+                userInfo: undefined,
+            },
+        };
     }
 
     async getByUser(

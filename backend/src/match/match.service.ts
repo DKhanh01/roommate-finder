@@ -8,18 +8,23 @@ export class MatchService {
   async recommend(userId: number) {
     const me = await this.prisma.user.findUnique({
       where: { id: userId },
+      include: {
+        userInfo: true,
+      },
     });
 
-    if (!me?.latitude || !me?.longitude) {
+    const info = me?.userInfo;
+
+    if (info?.latitude == null || info?.longitude == null) {
       throw new Error('User chưa có location');
     }
 
     const maxScore =
       25 +
-      (me.budget != null ? 20 : 0) +
-      (me.smoke != null ? 10 : 0) +
-      (me.pet != null ? 5 : 0) +
-      (me.sleepLate != null ? 5 : 0);
+      (info.budget != null ? 20 : 0) +
+      (info.smoke != null ? 10 : 0) +
+      (info.pet != null ? 5 : 0) +
+      (info.sleepLate != null ? 5 : 0);
 
     const result = await this.prisma.$queryRaw`
       SELECT
@@ -35,28 +40,31 @@ export class MatchService {
         END AS "matchLevel"
       FROM (
         SELECT
-          *,
+          u.id,
+          u."fullName",
+          ui.age,
+          ui.gender,
           (
             (
-              CASE WHEN location = ${me.location} THEN 25 ELSE 0 END +
+              CASE WHEN ui.location = ${info.location} THEN 25 ELSE 0 END +
               CASE
-                WHEN ${me.budget}::numeric IS NOT NULL AND budget IS NOT NULL
-                  AND ABS(budget - ${me.budget}::numeric) < 1000000
+                WHEN ${info.budget}::numeric IS NOT NULL AND ui.budget IS NOT NULL
+                  AND ABS(ui.budget - ${info.budget}::numeric) < 1000000
                 THEN 20 ELSE 0
               END +
               CASE
-                WHEN ${me.smoke}::boolean IS NOT NULL
-                  AND smoke = ${me.smoke}::boolean
+                WHEN ${info.smoke}::boolean IS NOT NULL
+                  AND ui.smoke = ${info.smoke}::boolean
                 THEN 10 ELSE 0
               END +
               CASE
-                WHEN ${me.pet}::boolean IS NOT NULL
-                  AND pet = ${me.pet}::boolean
+                WHEN ${info.pet}::boolean IS NOT NULL
+                  AND ui.pet = ${info.pet}::boolean
                 THEN 5 ELSE 0
               END +
               CASE
-                WHEN ${me.sleepLate}::boolean IS NOT NULL
-                  AND "sleepLate" = ${me.sleepLate}::boolean
+                WHEN ${info.sleepLate}::boolean IS NOT NULL
+                  AND ui."sleepLate" = ${info.sleepLate}::boolean
                 THEN 5 ELSE 0
               END
             ) / ${maxScore}.0
@@ -65,28 +73,29 @@ export class MatchService {
           (
             6371 * acos(
               LEAST(1.0, GREATEST(-1.0,
-                cos(radians(${me.latitude})) *
-                cos(radians(latitude)) *
-                cos(radians(longitude) - radians(${me.longitude})) +
-                sin(radians(${me.latitude})) *
-                sin(radians(latitude))
+                cos(radians(${info.latitude})) *
+                cos(radians(ui.latitude)) *
+                cos(radians(ui.longitude) - radians(${info.longitude})) +
+                sin(radians(${info.latitude})) *
+                sin(radians(ui.latitude))
               ))
             )
           ) AS distance
 
-        FROM "User"
-        WHERE id != ${userId}
-          AND role = 'USER'
-          AND latitude IS NOT NULL
-          AND longitude IS NOT NULL
-      ) u
+        FROM "User" u
+        INNER JOIN "UserInfo" ui ON ui."userId" = u.id
+        WHERE u.id != ${userId}
+          AND u.role = 'USER'
+          AND ui.latitude IS NOT NULL
+          AND ui.longitude IS NOT NULL
+      ) result
       WHERE distance < 3
-      ORDER BY "matchPercent" DESC, distance ASC, id ASC
+      ORDER BY match_percent DESC, distance ASC, id ASC
       LIMIT 20
     `;
 
     console.log(result);
 
-  return result;  
+    return result;
   }
 }

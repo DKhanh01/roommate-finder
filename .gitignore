@@ -1,24 +1,26 @@
+
 # dependencies
 node_modules/
 
-# nextjs
+# Next.js
 .next/
 out/
 
-# nestjs build
+# NestJS and build output
 dist/
+coverage/
 
-# env files
+# Environment files
 .env
-.env.local
-.env.development.local
-.env.production.local
+.env.*
+!.env.example
 
-# logs
+# Logs
 *.log
+npm-debug.log*
 
-# prisma
-prisma/migrations/
+# Prisma generated files
+generated/prisma/
 
 # OS
 .DS_Store

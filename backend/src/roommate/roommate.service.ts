@@ -25,32 +25,41 @@ export class RoommateService {
       id: { not: currentUserId },
     };
 
-    if (gender) where.gender = gender;
+    const userInfoWhere: any = {};
+
+    if (gender) userInfoWhere.gender = gender;
 
     if (smoke === "true" || smoke === "false") {
-      where.smoke = smoke === "true";
+      userInfoWhere.smoke = smoke === "true";
     }
 
     if (pet === "true" || pet === "false") {
-      where.pet = pet === "true";
+      userInfoWhere.pet = pet === "true";
     }
 
     if (sleepLate === "true" || sleepLate === "false") {
-      where.sleepLate = sleepLate === "true";
+      userInfoWhere.sleepLate = sleepLate === "true";
     }
 
     if (ageRange) {
       const [minAge, maxAge] = ageRange.split("-").map(Number);
-      where.age = { gte: minAge, lte: maxAge };
+      userInfoWhere.age = { gte: minAge, lte: maxAge };
     }
 
     if (budgetRange) {
       const [minBudget, maxBudget] = budgetRange.split("-").map(Number);
-      where.budget = { gte: minBudget, lte: maxBudget };
+      userInfoWhere.budget = { gte: minBudget, lte: maxBudget };
     }
 
-console.log("Query:", query);
-console.log("Where:", where);
+    if (Object.keys(userInfoWhere).length > 0) {
+      where.userInfo = {
+        is: userInfoWhere,
+      };
+    }
+
+    console.log("Query:", query);
+    console.log("Where:", where);
+
     const [users, total] = await Promise.all([
       this.prisma.user.findMany({
         where,
@@ -59,12 +68,16 @@ console.log("Where:", where);
         select: {
           id: true,
           fullName: true,
-          age: true,
-          gender: true,
-          budget: true,
-          smoke: true,
-          pet: true,
-          sleepLate: true,
+          userInfo: {
+            select: {
+              age: true,
+              gender: true,
+              budget: true,
+              smoke: true,
+              pet: true,
+              sleepLate: true,
+            },
+          },
         },
       }),
       this.prisma.user.count({ where }),
@@ -80,8 +93,8 @@ console.log("Where:", where);
       return {
         id: user.id,
         fullName: user.fullName,
-        age: user.age,
-        gender: user.gender,
+        age: user.userInfo?.age,
+        gender: user.userInfo?.gender,
         matchPercent,
         matchLevel,
       };

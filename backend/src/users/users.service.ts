@@ -6,49 +6,109 @@ export class UserService {
   constructor(private prisma: PrismaService) {}
 
   async getMyProfile(userId: number) {
-      return this.prisma.user.findUnique({
-        where: { id: userId },
-        select: {
-          email: true,
-          fullName: true,
-          phone: true,
-
-          age: true,
-          gender: true,
-          budget: true,
-          location: true,
-          bio: true,
-
-          smoke: true,
-          pet: true,
-          sleepLate: true,
-        },
-      });
-  }
-
-
-  updateProfile(userId: number, dto: any) {
-    
-    if (!userId) throw new BadRequestException('Invalid user');
-
-    return this.prisma.user.update({
+    const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      data: dto,
       select: {
+        email: true,
         fullName: true,
-        age: true,
-        phone: true,
-        gender: true,
-        budget: true,
-        location: true,
-        latitude: true,
-        longitude: true,
-        bio: true,
-        smoke: true,
-        pet: true,
-        sleepLate: true,
+        userInfo: {
+          select: {
+            phone: true,
+            age: true,
+            gender: true,
+            budget: true,
+            location: true,
+            latitude: true,
+            longitude: true,
+            bio: true,
+            smoke: true,
+            pet: true,
+            sleepLate: true,
+          },
+        },
       },
     });
+
+    if (!user) {
+      throw new BadRequestException('User not found');
+    }
+
+    return {
+      email: user.email,
+      fullName: user.fullName,
+      ...user.userInfo,
+    };
+  }
+
+  async updateProfile(userId: number, dto: any) {
+    if (!userId) {
+      throw new BadRequestException('Invalid user');
+    }
+
+    const {
+      fullName,
+      phone,
+      age,
+      gender,
+      budget,
+      location,
+      latitude,
+      longitude,
+      bio,
+      smoke,
+      pet,
+      sleepLate,
+    } = dto;
+
+    const userInfoData = {
+      phone,
+      age,
+      gender,
+      budget,
+      location,
+      latitude,
+      longitude,
+      bio,
+      smoke,
+      pet,
+      sleepLate,
+    };
+
+    const result = await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        ...(fullName !== undefined && { fullName }),
+        userInfo: {
+          upsert: {
+            create: userInfoData,
+            update: userInfoData,
+          },
+        },
+      },
+      select: {
+        fullName: true,
+        userInfo: {
+          select: {
+            phone: true,
+            age: true,
+            gender: true,
+            budget: true,
+            location: true,
+            latitude: true,
+            longitude: true,
+            bio: true,
+            smoke: true,
+            pet: true,
+            sleepLate: true,
+          },
+        },
+      },
+    });
+
+    return {
+      fullName: result.fullName,
+      ...result.userInfo,
+    };
   }
 
   async getOneUser(userId: number) {
@@ -61,18 +121,21 @@ export class UserService {
       select: {
         email: true,
         fullName: true,
-        phone: true,
-
-        age: true,
-        gender: true,
-        budget: true,
-        location: true,
-        bio: true,
-
-        smoke: true,
-        pet: true,
-        sleepLate: true,
-        
+        userInfo: {
+          select: {
+            phone: true,
+            age: true,
+            gender: true,
+            budget: true,
+            location: true,
+            latitude: true,
+            longitude: true,
+            bio: true,
+            smoke: true,
+            pet: true,
+            sleepLate: true,
+          },
+        },
       },
     });
 
@@ -80,29 +143,10 @@ export class UserService {
       throw new BadRequestException('User not found');
     }
 
-    return user;
+    return {
+      email: user.email,
+      fullName: user.fullName,
+      ...user.userInfo,
+    };
   }
-
-  // async updateAvatar(userId: number, file: Express.Multer.File) {
-  //   if (!file) throw new BadRequestException('No file');
-
-  //   const url = await this.uploadToCloud(file); 
-
-  //   return this.prisma.user.update({
-  //     where: { id: userId },
-  //     data: { avatar: url },
-  //   });
-  // }
-
-//   private async uploadToCloud(file: Express.Multer.File): Promise<string> {
-//   return new Promise((resolve, reject) => {
-//     cloudinary.uploader.upload_stream(
-//       { folder: 'avatars' },
-//       (err, result) => {
-//         if (err) return reject(err);
-//         resolve(result.secure_url);
-//       },
-//     ).end(file.buffer);
-//   });
-//  }
 }
