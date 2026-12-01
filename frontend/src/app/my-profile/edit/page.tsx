@@ -23,6 +23,7 @@ export default function EditProfilePage() {
     smoke: false,
     pet: false,
     sleepLate: false,
+    isVisible: true,
   });
 
   useEffect(() => {
@@ -44,6 +45,7 @@ export default function EditProfilePage() {
       smoke: res.data.smoke ?? false,
       pet: res.data.pet ?? false,
       sleepLate: res.data.sleepLate ?? false,
+      isVisible: res.data.isVisible ?? true,
     });
   }
 
@@ -371,6 +373,24 @@ export default function EditProfilePage() {
               </div>
 
               <div className="divider" />
+
+              <div className="divider" />
+
+              <p className="section-title">Hiển thị hồ sơ</p>
+
+              <div className="toggles-row">
+                <Toggle
+                  label="Cho phép người khác tìm thấy hồ sơ"
+                  value={form.isVisible}
+                  onChange={(v) => setForm({ ...form, isVisible: v })}
+                />
+
+                <p style={{ fontSize: 13, color: "#6B6560" }}>
+                  {form.isVisible
+                    ? "Hồ sơ của bạn đang hiển thị trong danh sách tìm bạn cùng phòng."
+                    : "Hồ sơ của bạn đang bị ẩn và sẽ không xuất hiện trong tìm kiếm ghép đôi."}
+                </p>
+              </div>
 
               <p className="section-title">Địa điểm</p>
               <MapPicker

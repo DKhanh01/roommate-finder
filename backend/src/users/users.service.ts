@@ -24,6 +24,7 @@ export class UserService {
             smoke: true,
             pet: true,
             sleepLate: true,
+            isVisible: true,
           },
         },
       },
@@ -58,6 +59,7 @@ export class UserService {
       smoke,
       pet,
       sleepLate,
+      isVisible,
     } = dto;
 
     const userInfoData = {
@@ -72,6 +74,7 @@ export class UserService {
       smoke,
       pet,
       sleepLate,
+      ...(isVisible !== undefined && { isVisible }),
     };
 
     const result = await this.prisma.user.update({
@@ -100,6 +103,7 @@ export class UserService {
             smoke: true,
             pet: true,
             sleepLate: true,
+            isVisible: true,
           },
         },
       },
@@ -134,6 +138,7 @@ export class UserService {
             smoke: true,
             pet: true,
             sleepLate: true,
+            isVisible: true,
           },
         },
       },

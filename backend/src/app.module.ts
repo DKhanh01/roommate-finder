@@ -7,7 +7,6 @@ import { NormalizeImagesMiddleware } from './common/middleware/normalize-images.
 import { ConfigModule } from '@nestjs/config';
 import { UploadModule } from './upload/upload.module';
 import { AdminModule } from './admin/admin.module';
-import { MatchModule } from './match/match.module';
 import { RoommateModule } from './roommate/roommate.module';
 
 @Module({
@@ -20,7 +19,6 @@ import { RoommateModule } from './roommate/roommate.module';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-    MatchModule,
     RoommateModule,],
 })
 

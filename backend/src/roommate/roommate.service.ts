@@ -23,6 +23,7 @@ export class RoommateService {
     const where: any = {
       role: "USER",
       id: { not: currentUserId },
+      userInfo: { is: {isVisible: true,}, },
     };
 
     const userInfoWhere: any = {};
@@ -52,11 +53,14 @@ export class RoommateService {
     }
 
     if (Object.keys(userInfoWhere).length > 0) {
-      where.userInfo = {
-        is: userInfoWhere,
+      where.userInfo = { 
+        is:{
+          ...userInfoWhere, 
+          isVisible: true,
+        },
       };
     }
-
+    
     console.log("Query:", query);
     console.log("Where:", where);
 
@@ -84,19 +88,12 @@ export class RoommateService {
     ]);
 
     const result = users.map((user) => {
-      const matchPercent = Math.floor(Math.random() * 100);
-
-      let matchLevel = "Low compatibility";
-      if (matchPercent >= 70) matchLevel = "Highly compatible";
-      else if (matchPercent >= 40) matchLevel = "Good match";
 
       return {
         id: user.id,
         fullName: user.fullName,
         age: user.userInfo?.age,
         gender: user.userInfo?.gender,
-        matchPercent,
-        matchLevel,
       };
     });
 
