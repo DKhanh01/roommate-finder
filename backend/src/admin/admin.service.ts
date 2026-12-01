@@ -79,6 +79,7 @@ export class AdminService {
     return this.prisma.user.findMany({
       select: {
         id: true,
+        fullName: true,
         email: true,
         role: true,
       }, where: { role: 'USER' },
@@ -89,6 +90,7 @@ export class AdminService {
     return this.prisma.user.findMany({
       select: {
         id: true,
+        fullName: true,
         email: true,
         role: true,
       }, where: { role: 'ADMIN' },
@@ -113,15 +115,29 @@ async deleteUser(id: number, currentUserId: number) {
   });
 }
 
+
   async getRooms() {
     return this.prisma.room.findMany({
       select: {
         id: true,
         title: true,
+        price: true,
         isActive: true,
+        isRenting: true,
+        createdAt: true,
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
       },
     });
   }
+
 
   async toggleRoom(id: number) {
     const room = await this.prisma.room.findUnique({
