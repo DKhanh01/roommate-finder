@@ -13,6 +13,7 @@ export class UserService {
         fullName: true,
         userInfo: {
           select: {
+            avatarUrl: true,
             phone: true,
             age: true,
             gender: true,
@@ -48,6 +49,7 @@ export class UserService {
 
     const {
       fullName,
+      avatarUrl,
       phone,
       age,
       gender,
@@ -63,6 +65,7 @@ export class UserService {
     } = dto;
 
     const userInfoData = {
+      avatarUrl,
       phone,
       age,
       gender,
@@ -92,6 +95,7 @@ export class UserService {
         fullName: true,
         userInfo: {
           select: {
+            avatarUrl: true,
             phone: true,
             age: true,
             gender: true,
@@ -127,6 +131,7 @@ export class UserService {
         fullName: true,
         userInfo: {
           select: {
+            avatarUrl: true,
             phone: true,
             age: true,
             gender: true,

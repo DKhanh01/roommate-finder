@@ -30,7 +30,7 @@ export default function AdminLayout({
 
   return (
     <div className="flex min-h-screen">
-      <aside className="w-64 bg-gray-900 text-white p-6">
+      <aside className="w-64 bg-slate-800 text-white p-6">
         <h2 className="text-xl font-bold mb-6">Admin</h2>
 
         <ul className="space-y-4">

@@ -86,6 +86,13 @@ export default function UserDetailPage() {
           font-weight: 700;
           color: #1C1A18;
           flex-shrink: 0;
+          overflow: hidden;
+        }
+
+        .user-avatar img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
         }
 
         .user-header-info {}
@@ -288,7 +295,11 @@ export default function UserDetailPage() {
           <div className="user-card" style={{ marginBottom: "24px" }}>
             <div className="user-header">
               <div className="user-avatar">
-                {user.fullName?.charAt(0)?.toUpperCase() || "?"}
+                {user.avatarUrl ? (
+                  <img src={user.avatarUrl} alt="Ảnh đại diện" />
+                ) : (
+                  user.fullName?.charAt(0)?.toUpperCase() || "?"
+                )}
               </div>
               <div className="user-header-info">
                 <div className="user-name">{user.fullName || "Người dùng"}</div>

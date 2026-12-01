@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 export default function RoommateCard({ user }: any) {
-  console.log("Roommate user:", user);
 
   // const matchPercent = Number(user.matchPercent) || 0;
 
@@ -125,8 +124,8 @@ export default function RoommateCard({ user }: any) {
       <Link href={`/users/${user.id}`} className="roommate-card">
         {/* Avatar */}
         <div className="roommate-avatar"> 
-          {user.avatar ? (
-            <img src={user.avatar} alt={user.fullname} />
+          {user.avatarUrl ? (
+            <img src={user.avatarUrl} alt={user.fullName || "Ảnh đại diện"} />
           ) : (
             <span className="roommate-avatar-initials">
               {user.fullName?.charAt(0)?.toUpperCase() || "?"}

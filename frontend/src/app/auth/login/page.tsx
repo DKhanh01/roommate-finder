@@ -34,7 +34,8 @@ export default function LoginPage() {
 
       const res = await login(form);
 
-      console.log(res);
+      console.log("LOGIN USER:", res.user);
+      console.log("LOGIN TOKEN:", JSON.parse(atob(res.access_token.split(".")[1])));
 
       setAuthUser(res.access_token, res.refresh_token, res.user);
       router.replace("/");

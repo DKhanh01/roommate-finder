@@ -36,6 +36,7 @@ model UserInfo {
   gender    String?
   phone     String?
   budget    Int?
+  avatarUrl String?
 
   location  String?
   latitude  Float?

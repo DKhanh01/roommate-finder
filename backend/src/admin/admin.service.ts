@@ -5,23 +5,75 @@ import { PrismaService } from '../prisma/prisma.service';
 export class AdminService {
   constructor(private prisma: PrismaService) {}
 
+  
   async getStats() {
-    const totalUsers = await this.prisma.user.count();
-    const totalRooms = await this.prisma.room.count();
-    const activeRooms = await this.prisma.room.count({
-      where: { isActive: true },
-    });
-    const inactiveRooms = await this.prisma.room.count({
-      where: { isActive: false },
-    });
-
-    return {
+    const [
       totalUsers,
+      totalAdmins,
       totalRooms,
       activeRooms,
       inactiveRooms,
+      rentingRooms,
+      recentUsers,
+      recentRooms,
+    ] = await Promise.all([
+      this.prisma.user.count({
+        where: { role: 'USER' },
+      }),
+      this.prisma.user.count({
+        where: { role: 'ADMIN' },
+      }),
+      this.prisma.room.count(),
+      this.prisma.room.count({
+        where: { isActive: true },
+      }),
+      this.prisma.room.count({
+        where: { isActive: false },
+      }),
+      this.prisma.room.count({
+        where: { isRenting: true },
+      }),
+      this.prisma.user.findMany({
+        where: { role: 'USER' },
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 5,
+      }),
+      this.prisma.room.findMany({
+        select: {
+          id: true,
+          title: true,
+          price: true,
+          isActive: true,
+          createdAt: true,
+          user: {
+            select: {
+              fullName: true,
+            },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 5,
+      }),
+    ]);
+
+    return {
+      totalUsers,
+      totalAdmins,
+      totalRooms,
+      activeRooms,
+      inactiveRooms,
+      rentingRooms,
+      recentUsers,
+      recentRooms,
     };
   }
+
 
   async getUsers() {
     return this.prisma.user.findMany({

@@ -60,9 +60,6 @@ export class RoommateService {
         },
       };
     }
-    
-    console.log("Query:", query);
-    console.log("Where:", where);
 
     const [users, total] = await Promise.all([
       this.prisma.user.findMany({
@@ -74,6 +71,7 @@ export class RoommateService {
           fullName: true,
           userInfo: {
             select: {
+              avatarUrl: true,
               age: true,
               gender: true,
               budget: true,
@@ -94,6 +92,7 @@ export class RoommateService {
         fullName: user.fullName,
         age: user.userInfo?.age,
         gender: user.userInfo?.gender,
+        avatarUrl: user.userInfo?.avatarUrl,
       };
     });
 

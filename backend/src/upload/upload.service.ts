@@ -5,7 +5,6 @@ import cloudinary from "./config/cloudinary.config";
 export class UploadService {
 
     async uploadImage(file: Express.Multer.File): Promise<string> {
-        console.log(file);
         return new Promise((resolve, reject) => {
             cloudinary.uploader
             .upload_stream({}, (error, result) => {

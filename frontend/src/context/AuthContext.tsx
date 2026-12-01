@@ -1,3 +1,4 @@
+
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
@@ -28,19 +29,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const token = localStorage.getItem("access_token");
     const storedUser = localStorage.getItem("user");
 
-    if (token) {
-      setIsLogin(true);
-
+    if (token && storedUser) {
       try {
-        if (storedUser && storedUser !== "undefined") {
-          setUser(JSON.parse(storedUser));
-        } else {
-          setUser(null);
-        }
-      } catch (error) {
+        const parsedUser = JSON.parse(storedUser) as User;
+        setUser(parsedUser);
+        setIsLogin(true);
+      } catch {
         setUser(null);
+        setIsLogin(false);
       }
+    } else {
+      setUser(null);
+      setIsLogin(false);
     }
+
     setLoading(false);
   }, []);
 
@@ -54,7 +56,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   function logout() {
-    localStorage.clear();
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("refresh_token");
+    localStorage.removeItem("user");
+
     setUser(null);
     setIsLogin(false);
     window.location.href = "/auth/login";
@@ -69,6 +74,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
 export function useAuth() {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("AuthProvider missing");
+
+  if (!ctx) {
+    throw new Error("AuthProvider missing");
+  }
+
   return ctx;
 }

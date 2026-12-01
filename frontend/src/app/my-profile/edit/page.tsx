@@ -12,6 +12,7 @@ const MapPicker = dynamic(() => import("@/components/MapPicker"), {
 export default function EditProfilePage() {
   const [form, setForm] = useState({
     fullName: "",
+    avatarUrl: "",
     age: "",
     gender: "",
     phone: "",
@@ -26,14 +27,26 @@ export default function EditProfilePage() {
     isVisible: true,
   });
 
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
+
   useEffect(() => {
     loadProfile();
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (avatarPreview.startsWith("blob:")) {
+        URL.revokeObjectURL(avatarPreview);
+      }
+    };
+  }, [avatarPreview]);
 
   async function loadProfile() {
     const res = await api.get("/user/my-profile");
     setForm({
       fullName: res.data.fullName ?? "",
+      avatarUrl: res.data.avatarUrl ?? "",
       age: res.data.age ?? "",
       gender: res.data.gender ?? "",
       phone: res.data.phone ?? "",
@@ -47,17 +60,51 @@ export default function EditProfilePage() {
       sleepLate: res.data.sleepLate ?? false,
       isVisible: res.data.isVisible ?? true,
     });
+    setAvatarPreview(res.data.avatarUrl ?? "");
   }
 
-  async function handleSubmit(e: any) {
+  function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Vui lòng chọn một tệp hình ảnh.");
+      e.target.value = "";
+      return;
+    }
+
+    setAvatarFile(file);
+    setAvatarPreview(URL.createObjectURL(file));
+    e.target.value = "";
+  }
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    await api.patch("/user/update-profile", {
-      ...form,
-      age: Number(form.age),
-      budget: Number(form.budget),
-    });
-    alert("Cập nhật hồ sơ thành công!");
-    window.location.href = "/my-profile";
+
+    try {
+      let avatarUrl = form.avatarUrl;
+
+      if (avatarFile) {
+        const formData = new FormData();
+        formData.append("file", avatarFile);
+
+        const uploadRes = await api.post("/upload", formData);
+        avatarUrl = uploadRes.data;
+      }
+
+      await api.patch("/user/update-profile", {
+        ...form,
+        avatarUrl,
+        age: form.age === "" ? null : Number(form.age),
+        budget: Number(form.budget),
+      });
+
+      alert("Cập nhật hồ sơ thành công!");
+      window.location.href = "/my-profile";
+    } catch (error: any) {
+      alert(error?.response?.data?.message || "Cập nhật hồ sơ thất bại. Vui lòng thử lại.");
+    }
   }
 
   return (
@@ -134,6 +181,52 @@ export default function EditProfilePage() {
 
         .form-group.full {
           grid-column: 1 / -1;
+        }
+
+        .avatar-preview {
+          width: 112px;
+          height: 112px;
+          border-radius: 50%;
+          overflow: hidden;
+          background: #F5F0E8;
+          border: 2px solid #E8DFD0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+
+        .avatar-preview img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+
+        .avatar-initial {
+          font-family: 'Playfair Display', serif;
+          font-size: 42px;
+          font-weight: 700;
+          color: #C4714A;
+        }
+
+        .image-upload-label {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          padding: 12px 18px;
+          border: 1.5px solid #E8DFD0;
+          border-radius: 8px;
+          background: white;
+          color: #1C1A18;
+          font-size: 15px;
+          font-family: 'DM Sans', sans-serif;
+          cursor: pointer;
+          transition: all 0.2s;
+        }
+
+        .image-upload-label:hover {
+          background: #F5F0E8;
+          border-color: #C4714A;
         }
 
         .form-label {
@@ -278,6 +371,36 @@ export default function EditProfilePage() {
             <form onSubmit={handleSubmit}>
 
               <p className="section-title">Thông tin cá nhân</p>
+
+              <div className="form-group" style={{ marginBottom: 24 }}>
+                <label className="form-label">Ảnh đại diện</label>
+
+                <div style={{ display: "flex", alignItems: "center", gap: 48, flexWrap: "wrap" }}>
+                  <div className="avatar-preview">
+                    {avatarPreview ? (
+                      <img
+                        src={avatarPreview}
+                        alt="Ảnh đại diện"
+                      />
+                    ) : (
+                      <span className="avatar-initial">
+                        {form.fullName.trim().charAt(0).toUpperCase() || "?"}
+                      </span>
+                    )}
+                  </div>
+
+                  <label className="image-upload-label">
+                    📷 &nbsp;Chọn ảnh đại diện
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleAvatarChange}
+                      style={{ display: "none" }}
+                    />
+                  </label>
+                </div>
+              </div>
+
               <div className="form-grid">
                 <div className="form-group full">
                   <label className="form-label">Họ và tên</label>

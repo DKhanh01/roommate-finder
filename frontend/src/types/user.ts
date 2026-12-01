@@ -4,6 +4,7 @@ export interface User {
   id: number
   email: string
   fullName: string
+  avatarUrl?: string | null;
 
   age: number | null
   gender: string | null

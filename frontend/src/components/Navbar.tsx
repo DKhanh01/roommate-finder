@@ -1,18 +1,11 @@
+
 "use client";
 
-import { useEffect, useState } from "react";
 import HamburgerNav from "./HamburgerNav";
+import { useAuth } from "@/context/AuthContext";
 
 export default function Navbar() {
-  const [role, setRole] = useState<string | null>(null);
-
-  useEffect(() => {
-    const token = localStorage.getItem("access_token");
-    if (!token) return;
-
-    const payload = JSON.parse(atob(token.split(".")[1]));
-    setRole(payload.role);
-  }, []);
+  const { user, loading } = useAuth();
 
   return (
     <>
@@ -39,7 +32,7 @@ export default function Navbar() {
         </a>
 
         <div className="flex items-center gap-6">
-          {role === "ADMIN" && (
+          {!loading && user?.role === "ADMIN" && (
             <a
               href="/admin"
               style={{

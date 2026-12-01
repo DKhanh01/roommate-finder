@@ -76,6 +76,14 @@ export default function ProfilePage() {
           font-weight: 700;
           color: #1C1A18;
           margin-bottom: 16px;
+          overflow: hidden;
+        }
+
+        .profile-avatar img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
         }
 
         .profile-name {
@@ -249,7 +257,14 @@ export default function ProfilePage() {
           {/* Header */}
           <div className="profile-header">
             <div className="profile-avatar">
-              {profile.fullName?.charAt(0)?.toUpperCase() || "?"}
+              {profile.avatarUrl ? (
+                <img
+                  src={profile.avatarUrl}
+                  alt="Ảnh đại diện"
+                />
+              ) : (
+                profile.fullName?.charAt(0)?.toUpperCase() || "?"
+              )}
             </div>
             <h1 className="profile-name">{profile.fullName || "Chưa cập nhật"}</h1>
             <p className="profile-sub">{profile.location || "Chưa có địa điểm"}</p>
