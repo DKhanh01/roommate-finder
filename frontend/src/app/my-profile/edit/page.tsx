@@ -418,6 +418,10 @@ export default function EditProfilePage() {
                     className="form-input"
                     placeholder="Nhập tuổi"
                     type="number"
+                    min={16}
+                    max={100}
+                    step={1}
+                    title="Tuổi phải từ 16 đến 100"
                     value={form.age ?? ""}
                     onChange={(e) => setForm({ ...form, age: e.target.value })}
                   />
@@ -442,8 +446,16 @@ export default function EditProfilePage() {
                   <input
                     className="form-input"
                     placeholder="Nhập số điện thoại"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
                     value={form.phone ?? ""}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        phone: e.target.value.replace(/[^0-9+()\-\s]/g, ""),
+                      })
+                    }
                   />
                 </div>
 

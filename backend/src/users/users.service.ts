@@ -64,6 +64,22 @@ export class UserService {
       isVisible,
     } = dto;
 
+    if (
+      age !== undefined &&
+      age !== null &&
+      (!Number.isInteger(age) || age < 16 || age > 100)
+    ) {
+      throw new BadRequestException('Age must be an integer between 16 and 100');
+    }
+
+    if (
+      phone !== undefined &&
+      phone !== null &&
+      (typeof phone !== 'string' || !/^\+?[0-9()\-\s]*$/.test(phone))
+    ) {
+      throw new BadRequestException('Phone number can only contain digits and phone formatting characters');
+    }
+
     const userInfoData = {
       avatarUrl,
       phone,
